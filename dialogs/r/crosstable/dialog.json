@@ -41,7 +41,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Columns:",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Statistics:",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Chi square",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Fischer's exact test"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Fisher's exact test"
             },
             "de_DE": {
                 "custom.noDatasetSelected": "Kein Datensatz ausgewählt",
@@ -58,7 +58,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Spalten:",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Statistiken:",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Chi-Quadrat",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Exakter Test nach Fischer"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Exakter Test nach Fisher"
             },
             "fr_FR": {
                 "custom.noDatasetSelected": "Aucun jeu de données sélectionné",
@@ -75,7 +75,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Colonnes :",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Statistiques :",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Khi carré",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Test exact de Fischer"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Test exact de Fisher"
             },
             "pl_PL": {
                 "custom.noDatasetSelected": "Nie wybrano zbioru danych",
@@ -92,7 +92,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Kolumny:",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Statystyki:",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Chi-kwadrat",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Dokładny test Fischera"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Dokładny test Fishera"
             },
             "ro_RO": {
                 "custom.noDatasetSelected": "Niciun set de date selectat",
@@ -109,7 +109,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Coloane:",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Statistici:",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Hi pătrat",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Testul exact Fischer"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Testul exact Fisher"
             },
             "el_GR": {
                 "custom.noDatasetSelected": "Δεν επιλέχθηκε σύνολο δεδομένων",
@@ -126,7 +126,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Στήλες:",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Στατιστικά:",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Χι-τετράγωνο",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Ακριβής έλεγχος Fischer"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Ακριβής έλεγχος Fisher"
             },
             "es_ES": {
                 "custom.noDatasetSelected": "No se seleccionó ningún conjunto de datos",
@@ -143,7 +143,7 @@
                 "elements.175353a4-ef97-4bcf-874d-cd173f914fc1.value": "Columnas:",
                 "elements.a3628301-bc4e-4623-a15f-9abe469c3cf0.value": "Estadísticos:",
                 "elements.e8274c3d-e639-4c8b-a304-69ba36886b44.value": "Chi-cuadrado",
-                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Prueba exacta de Fischer"
+                "elements.a88f0ebb-23c5-4f36-84e7-7f5dab7a0d9d.value": "Prueba exacta de Fisher"
             }
         }
     },
@@ -450,7 +450,7 @@
             "maxWidth": 200,
             "lineClamp": 1,
             "fontColor": "#000000",
-            "value": "Fischer's exact test",
+            "value": "Fisher's exact test",
             "icon": "none",
             "iconSize": 0,
             "align": "left",

@@ -59,20 +59,22 @@ const proportionsCall = () => {
 // A plain table is a single call. Asking for proportions or a test means the
 // table has to be kept in .table so every step works on the same one.
 const analysis = () => {
-  const wants_proportions = isChecked(cb_proportions);
-  const wants_chisq = isChecked(cb_chisq);
-  const wants_fischer = isChecked(cb_fischer);
+  const results = [];
+  if (isChecked(cb_proportions)) results.push(proportionsCall());
+  if (isChecked(cb_chisq)) results.push('chisq.test(.table)');
+  if (isChecked(cb_fischer)) results.push('stats::fisher.test(.table)');
 
-  if (!wants_proportions && !wants_chisq && !wants_fischer) {
+  if (results.length === 0) {
     return tableCall();
   }
 
+  // R returns the last expression in a block. Print each earlier result.
+  const last = results.pop();
   return block([
     '.table <- ' + tableCall(),
     'print(.table)',
-    wants_proportions ? proportionsCall() : '',
-    wants_chisq ? 'chisq.test(.table)' : '',
-    wants_fischer ? 'fischer.exact(.table)' : ''
+    ...results.map(result => 'print(' + result + ')'),
+    last
   ]);
 };
 

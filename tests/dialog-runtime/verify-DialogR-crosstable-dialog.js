@@ -92,7 +92,7 @@ const verifyCrosstableCommand = async function () {
         "  {",
         "    .table <- wtable(group, answer, wt = weight)",
         "    print(.table)",
-        "    proportions(.table, margin = 2)",
+        "    print(proportions(.table, margin = 2))",
         "    chisq.test(.table)",
         "  },",
         "  split.by = group",

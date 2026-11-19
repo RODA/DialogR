@@ -91,10 +91,7 @@ Each product dialog should retain a matching manual section ID. Keep the
 filter/group/weight support table in sync with actual command construction.
 Do not imply that Reset undoes executed data transformations.
 
-The manual records the existing contingency-table exact-test issue:
-`fischer.exact()` is emitted by the current dialog, whereas the standard R
-function is `stats::fisher.test()`. Update that note when the application is
-corrected. The Split dialog stores its sort preference; its state handler does
+The Split dialog stores its sort preference; its state handler does
 not itself execute a sort, so the manual directs explicit sorting to Sort cases.
 
 ## Verification performed

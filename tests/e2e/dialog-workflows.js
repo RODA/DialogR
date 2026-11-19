@@ -160,6 +160,24 @@ async function main() {
         await choose(dialog.frame, 'dataset1', 'first'); await choose(dialog.frame, 'dataset2', 'second');
         await submit(dialog, 'addcases');
         await expectR('stopifnot(nrow(first)==6, identical(names(first),c("id","age","group")), all(is.na(first$age[4:6])), identical(second$bonus,c(100,200,400)))', 'Add cases retains first schema and pads absent columns');
+        await run('counts <- data.frame(group = rep(c("A", "B"), each = 5), answer = c(rep("yes", 4), rep("no", 6)))');
+        dialog = await open('crosstable');
+        await choose(dialog.frame, 'c_datasets', 'counts');
+        await choose(dialog.frame, 'c_rows', 'group');
+        await choose(dialog.frame, 'c_cols', 'answer');
+        await click(dialog.frame, 'cb_proportions');
+        await click(dialog.frame, 'cb_chisq');
+        await click(dialog.frame, 'cb_fischer');
+        await submit(dialog, 'crosstable');
+        const fisherOutput = page.locator('#consoleTerminal [data-execution-id]').filter({
+            hasText: 'stats::fisher.test(.table)'
+        }).last();
+        await fisherOutput.getByText("Fisher's Exact Test for Count Data", { exact: true }).waitFor();
+        assert.match(await fisherOutput.innerText(), /A\s+0\.1\s+0\.4/);
+        assert.match(await fisherOutput.innerText(), /X-squared = 3\.75, df = 1, p-value = 0\.05281/);
+        // With these margins, each of the two extreme tables has probability 1/42.
+        await fisherOutput.getByText('p-value = 0.04762', { exact: true }).waitFor();
+        report.cases.push({ name: "Contingency table runs Fisher's exact test and reports the two-sided p-value of 1/21", status: 'passed' });
         if (host === 'webr') {
             const { unzipSync } = require(path.join(dialogForgeRoot, 'node_modules/fflate'));
             const checkArchive = (bytes, expectedNames) => {
