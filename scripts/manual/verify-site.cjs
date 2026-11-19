@@ -41,7 +41,10 @@ const base = process.env.DIALOGR_SITE_URL || "http://127.0.0.1:4186";
         await page.goto(`${base}/usermanual.html`);
         assert.equal(await page.locator("pre").count(), 0);
         const dialogs = require("../../dialogs/dialogs.json");
-        for (const dialog of dialogs) assert.equal(await page.locator(`#${dialog.id}`).count(), 1);
+        for (const dialog of dialogs) {
+            const chapter = dialog.id === "exportdata" ? "export" : dialog.id;
+            assert.equal(await page.locator(`[data-chapter][id="${chapter}"]`).count(), 1, dialog.id);
+        }
         await page.locator("#manual-search").fill("declared");
         assert(await page.locator("#declared-values").isVisible());
         await page.locator("#manual-search").fill("lookup");
