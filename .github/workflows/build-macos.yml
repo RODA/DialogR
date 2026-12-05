@@ -41,8 +41,6 @@ jobs:
     runs-on: macos-15-intel
     env:
       DIALOGFORGE_INTEL_IROH_SOURCE_BUILD: ${{ inputs.build_intel_iroh_from_source && '1' || '0' }}
-      CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-      CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
     steps:
       - name: Check out product
         uses: actions/checkout@v5
@@ -86,6 +84,9 @@ jobs:
         run: node scripts/build-intel-iroh.js
 
       - name: Verify macOS signing secrets
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -101,6 +102,9 @@ jobs:
           use-public-rspm: true
 
       - name: Build signed macOS Intel artifact
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
         working-directory: product
         run: npm run build -- --macos-intel --sign
 
