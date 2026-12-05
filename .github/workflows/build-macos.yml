@@ -8,6 +8,10 @@ on:
         required: false
         default: ""
         type: string
+      build_intel_iroh_from_source:
+        description: Build the Intel iroh binding from pinned source and disable release downloads.
+        default: true
+        type: boolean
       publish_release:
         description: Upload build outputs to a GitHub release.
         required: false
@@ -36,6 +40,7 @@ jobs:
   macos:
     runs-on: macos-15-intel
     env:
+      DIALOGFORGE_INTEL_IROH_SOURCE_BUILD: ${{ inputs.build_intel_iroh_from_source && '1' || '0' }}
       CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
       CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
     steps:
@@ -74,6 +79,11 @@ jobs:
             echo "npm ci failed on attempt $attempt; retrying..."
             sleep 15
           done
+
+      - name: Build the Intel iroh binding from source
+        if: inputs.build_intel_iroh_from_source
+        working-directory: DialogForge
+        run: node scripts/build-intel-iroh.js
 
       - name: Verify macOS signing secrets
         shell: bash
@@ -125,6 +135,14 @@ jobs:
         with:
           name: dialog-workflows-${{ runner.os }}
           path: product/artifacts/dialog-release/
+
+      - name: Retain Intel iroh source build receipt
+        if: inputs.build_intel_iroh_from_source
+        uses: actions/upload-artifact@v4
+        with:
+          name: intel-iroh-source-build
+          path: DialogForge/node_modules/@number0/iroh/iroh.darwin-x64.node.build.json
+          if-no-files-found: error
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
