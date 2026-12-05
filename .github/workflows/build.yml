@@ -23,6 +23,10 @@ on:
         required: false
         default: true
         type: boolean
+      verify_installer:
+        description: Exercise the Linux AppImage and macOS DMG against the iroh 1.1 acceptance gate.
+        default: false
+        type: boolean
       linux_release_tag:
         description: Release tag for Linux Intel artifacts.
         required: false
@@ -117,8 +121,14 @@ jobs:
         run: xvfb-run -a npm run test:dialogs:native
 
       - name: Verify packaged application, menus, console, help and Script Editor
+        if: ${{ !inputs.verify_installer }}
         working-directory: DialogForge
         run: xvfb-run -a node scripts/verify-production-electron.js --product-path ../product --output-dir ../product/build/output
+
+      - name: Verify the distributable and updater metadata
+        if: ${{ inputs.verify_installer }}
+        working-directory: DialogForge
+        run: xvfb-run -a node tests/packaging/verify-installer-artifact.js ../product ../product/build/output
 
       - name: Retain native dialog test reports
         if: always()
@@ -134,6 +144,7 @@ jobs:
           path: |
             product/build/output/*.AppImage
             product/build/output/latest-linux.yml
+            product/build/output/installer-acceptance.json
           if-no-files-found: error
 
       - name: Upload Linux artifact to release
@@ -402,8 +413,14 @@ jobs:
         run: npm run test:dialogs:native
 
       - name: Verify packaged application, menus, console, help and Script Editor
+        if: ${{ !inputs.verify_installer }}
         working-directory: DialogForge
         run: node scripts/verify-production-electron.js --product-path ../product --output-dir ../product/build/output
+
+      - name: Verify the distributable and updater metadata
+        if: ${{ inputs.verify_installer }}
+        working-directory: DialogForge
+        run: node tests/packaging/verify-installer-artifact.js ../product ../product/build/output
 
       - name: Retain native dialog test reports
         if: always()
@@ -421,6 +438,7 @@ jobs:
             product/build/output/*-mac.zip
             product/build/output/*-mac.zip.blockmap
             product/build/output/latest-x64-mac.yml
+            product/build/output/installer-acceptance.json
           if-no-files-found: error
 
       - name: Upload macOS artifact to release
