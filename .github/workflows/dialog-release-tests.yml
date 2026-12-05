@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      dialogforge_ref:
+        description: DialogForge branch, tag, or commit SHA under test.
+        type: string
 
 permissions:
   contents: read
@@ -19,7 +23,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: ${{ vars.DIALOGFORGE_REPOSITORY || 'dusadrian/DialogForge' }}
-          ref: ${{ vars.DIALOGFORGE_REF || 'main' }}
+          ref: ${{ inputs.dialogforge_ref || vars.DIALOGFORGE_REF || 'main' }}
           path: DialogForge
       - uses: actions/setup-node@v5
         with:
@@ -57,7 +61,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: ${{ vars.DIALOGFORGE_REPOSITORY || 'dusadrian/DialogForge' }}
-          ref: ${{ vars.DIALOGFORGE_REF || 'main' }}
+          ref: ${{ inputs.dialogforge_ref || vars.DIALOGFORGE_REF || 'main' }}
           path: DialogForge
       - uses: actions/setup-node@v5
         with:
