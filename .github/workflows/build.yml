@@ -131,7 +131,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dialogr-linux
-          path: product/build/output/*.AppImage
+          path: |
+            product/build/output/*.AppImage
+            product/build/output/latest-linux.yml
           if-no-files-found: error
 
       - name: Upload Linux artifact to release
@@ -414,7 +416,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dialogr-macos
-          path: product/build/output/*.dmg
+          path: |
+            product/build/output/*.dmg
+            product/build/output/*-mac.zip
+            product/build/output/*-mac.zip.blockmap
+            product/build/output/latest-x64-mac.yml
           if-no-files-found: error
 
       - name: Upload macOS artifact to release
