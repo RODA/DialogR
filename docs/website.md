@@ -11,8 +11,8 @@ paper, ink, blue, and Inter typography. It requires no build step. GitHub Pages 
 - `css/site.css`: shared responsive layout and print rules.
 - `commands.html`: optional command and package reference, separate from the task-based manual.
 - `scripts/site.js`: manual search and screenshot enlargement.
-- `images/manual/`: 28 captures of the actual application, including statistical output,
-  variable pinning and search, and the contextual Send to Script Editor action.
+- `images/manual/`: captures of the actual application, including statistical output,
+  variable pinning and search, the Script Editor, and a presenter–participant Live Script session.
 - `images/dialogr.svg`: the existing product icon.
 - `fonts/`: Inter Regular and Bold with their SIL Open Font License.
 

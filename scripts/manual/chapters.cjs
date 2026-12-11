@@ -356,18 +356,47 @@ module.exports = [
     },
     {
         "id": "commands",
-        "title": "Send a command to the syntax tab",
-        "intro": "Like SPSS’s Paste command to syntax workflow, DialogR lets you keep the command built from your dialog choices. You do not need to type it yourself.",
-        "body": "<p>Sending a command to the editor does not run the analysis. Use <strong>Run</strong> in the dialog when you want results immediately. The left-hand action in the contextual menu, <strong>Copy</strong>, copies the command to the clipboard.</p><p>The generated command can help you keep a record, repeat an analysis, or gradually learn R. Reading it is optional. The subset dialog is an exception in that its condition field accepts a short expression, explained in that chapter.</p><p><a class=\"button\" href=\"commands.html\">Open the optional R reference →</a></p><p>The reference explains package relationships, command structure, and examples. It is separate from the step-by-step instructions so you can consult it when it is useful.</p>",
+        "title": "Write and run scripts",
+        "path": "File → Script editor",
+        "intro": "If you use RStudio or Positron, the edit-and-run workflow will feel familiar. DialogR gives you a head start by turning the choices you make in a dialog into R code you can run, edit, and save. It is the R equivalent of pasting syntax from an SPSS dialog.",
         "image": "send-to-syntax",
-        "caption": "Hover at the top centre of the dialog to reveal the contextual menu. The right-hand action sends the command to the Script Editor.",
+        "caption": "The Frequencies dialog’s top-edge menu offers Copy and Send to Script Editor.",
         "steps": [
-            "Choose your dataset, variables, and options in the analysis dialog.",
+            "Choose <strong>File → Script editor</strong>. Open a script or choose <strong>New</strong>, then return to the main window.",
+            "Open <a href=\"#frequencies\">Frequencies</a>, choose <strong>ess</strong> and <strong>B1_polintr</strong>, and select <strong>Variable label</strong>.",
             "Move the mouse over the <strong>middle of the top edge</strong> of the dialog. A small contextual menu appears.",
-            "Click the <strong>right-hand icon</strong>, labelled <strong>Send to Script Editor</strong>.",
-            "The generated command is inserted into the Script Editor (the syntax tab). Keep it with your other commands and save the script when you want to repeat the analysis later."
+            "Click <strong>Send to Script Editor</strong>, the icon on the right. DialogR inserts the generated command into the active editable script, ready for you to review and run. Use <strong>Copy</strong> on the left to copy the command to the clipboard."
         ],
-        "after": "<h3>Reuse text from the console</h3><p>When the console is ready, select the command text in the transcript and copy it. Press Command-V on macOS or Ctrl-V on Windows or Linux to paste it into the current prompt. You can edit the command before pressing Enter to run it.</p>"
+        "after": `{{figure:script-editor-command|The generated using() and wtable() call in the Political interest.R tab.}}
+        <h3>Run and save your work</h3>
+        <p>Click <strong>Run</strong> to run the selection or the statement at the cursor. The shortcut is <strong>Command-Enter</strong> on macOS or <strong>Ctrl-Enter</strong> on Windows or Linux. To run the whole script, select all the text before running. Results appear in the R console.</p>
+        <p>Use <strong>New</strong> and <strong>Open</strong> to work with several scripts in tabs and <strong>Save</strong> to keep your work as an <code>.R</code> file. When you are ready to walk someone through your analysis, <a href="#live-script">share the script tab live</a>.</p>
+        <h3>Reuse text from the console</h3>
+        <p>When the console is ready, select the command text in the transcript and copy it. Press Command-V on macOS or Ctrl-V on Windows or Linux to paste it into the current prompt. You can edit the command before pressing Enter to run it.</p>
+        <p><a class="button" href="commands.html">Open the optional R reference →</a></p>`
+    },
+    {
+        "id": "live-script",
+        "title": "Share and join a live script",
+        "path": "Script Editor → Share live / Join live script",
+        "intro": "Teach an analysis or work through it with a colleague. Share a script tab and let others follow your edits and cursor as they happen. Each participant can decide when to run the code in their own R session.",
+        "body": `<h3>Present a script with Share live</h3>
+        <ol class="steps">
+            <li>In desktop DialogR, open the <strong>Script Editor</strong> and select the tab you want to present. This example uses <code>Political interest.R</code> from the <a href="#commands">Frequencies walkthrough</a>.</li>
+            <li>Click <strong>Share live</strong>. Give your participants the <strong>Short code</strong>, or click <strong>Copy link</strong> and send them the invitation. The panel also shows the invitation as a QR code.</li>
+            <li>Close the panel and keep editing. To check who has joined, open <strong>Share live</strong> again and look under <strong>Participants</strong>.</li>
+        </ol>
+        {{figure:script-editor-share|The presenter’s Share live panel for Political interest.R. The invitation shown belongs to the completed example session.}}
+        <h3>Follow along with Join live script</h3>
+        <ol class="steps">
+            <li>In your own copy of desktop DialogR, choose <strong>File → Script editor</strong> and click <strong>Join live script</strong>.</li>
+            <li>Enter a nickname in <strong>Your name in this class</strong> and paste the invitation link or type the presenter’s short code. Click <strong>Join live script</strong> in the panel.</li>
+            <li>DialogR opens the shared script in a live tab. <strong>Follow presenter cursor</strong> is on by default. Clear it in the session panel when you want to read another part of the script.</li>
+        </ol>
+        {{figure:script-editor-join|Maria enters her nickname and the same short code shown in the presenter’s panel.}}
+        {{figure:script-editor-live|Maria’s read-only live tab shows the comment the presenter just added.}}
+        <p>Participants follow the presenter’s edits in a read-only tab. Each participant loads any required data and packages in their own R session. To repeat the example, load the ESS file as <code>ess</code>, attach <code>admisc</code> and <code>declared</code>, then run the command from the live tab.</p>
+        <p>When you are done presenting, choose <strong>Share live → Stop sharing</strong>. Participants keep the last version as an editable tab and can save their own copy.</p>`
     },
     {
         "id": "troubleshooting",
