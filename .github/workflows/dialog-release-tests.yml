@@ -30,9 +30,9 @@ jobs:
         with:
           r-version: '4.6.1'
           use-public-rspm: true
-      - name: Install R test dependency
+      - name: Install R test dependencies
         working-directory: product
-        run: Rscript scripts/install-test-r-dependencies.R
+        run: Rscript scripts/install-test-r-dependencies.R declared
       - run: npm ci
         working-directory: DialogForge
       - run: npx playwright install --with-deps chromium firefox webkit

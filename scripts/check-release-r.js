@@ -9,6 +9,9 @@ function checkReleaseR() {
             !is.element("addCases", getNamespaceExports("admisc"))) {
             stop("Release tests require admisc >= 0.41.1 exporting addCases. Install the release dependency before running native tests.", call. = FALSE)
         }
+        if (!requireNamespace("declared", quietly = TRUE)) {
+            stop("Release tests require the declared package.", call. = FALSE)
+        }
         cat("Native test dependency: admisc", as.character(packageVersion("admisc")), "; R", as.character(getRversion()), "\\n")
         cat(file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rterm.exe" else "R"), "\\n", sep = "")
     `;
