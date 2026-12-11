@@ -21,3 +21,4 @@ artifacts/
 !tests/e2e/
 !tests/e2e/*.js
 !tests/README.md
+AGENTS.md
