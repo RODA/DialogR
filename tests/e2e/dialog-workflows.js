@@ -98,7 +98,7 @@ async function main() {
         await run('first <- data.frame(id=c(3,1,2), age=c(30,10,20), group=c("a","b","c")); second <- data.frame(id=c(1,2,4), bonus=c(100,200,400)); short <- data.frame(extra=99)');
         const open = async id => {
             if (app) {
-                const wait = app.waitForEvent('window');
+                const wait = app.waitForEvent('window', { timeout: 30000 });
                 await app.evaluate(({ Menu }, id) => { const item = Menu.getApplicationMenu().getMenuItemById(id); if (!item?.enabled) throw new Error('Disabled menu ' + id); item.click(); }, menuPath(menu, id).at(-1).id);
                 const dialog = await wait;
                 dialog.setDefaultTimeout(30000);
