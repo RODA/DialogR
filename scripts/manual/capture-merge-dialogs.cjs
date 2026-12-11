@@ -144,7 +144,7 @@ async function capture() {
         await click(page, "by_order");
         await click(page, "new_dataset");
         await fill(page, "newdataset", "survey_notes");
-        await saveAndRun(page, "addvariables-order", 'stopifnot(identical(survey_notes$id, 1:4), identical(survey_notes$reviewed, c("yes", "no", "yes", NA_character_)))');
+        await saveAndRun(page, "addvariables-order", 'stopifnot(nrow(respondents) == nrow(notes), identical(survey_notes$id, respondents$id), identical(survey_notes$reviewed, notes$reviewed))');
         assert.deepEqual(errors, [], "Capture must not hide renderer errors");
         fs.writeFileSync(path.join(__dirname, "merge-capture-notes.json"), JSON.stringify(captures, null, 4) + "\n");
     } finally {

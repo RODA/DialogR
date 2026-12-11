@@ -40,16 +40,20 @@ using(ess, wtable(B1_polintr), split.by = F2_gndr)</code></pre><p>The support ta
   ess,
   agerec &lt;- recode(F3_agea, rules = &quot;lo:44=1; 45:hi=2&quot;)
 )</code></pre><p>The assignment arrow names a result; inside() updates the named dataset. Semicolons separate recoding rules. Check the result’s labels and missing definitions after a transformation. Recoding and sorting use the underlying dataset rather than the filtered analysis view.</p></section>
-    <section id="merge-files"><h2>Combining datasets</h2><p>The <a href="usermanual.html#merge-files">merge examples</a> use the downloadable respondents, later, regions, and notes CSV files. Add cases uses admisc’s addCases():</p><pre><code>survey_all &lt;- addCases(respondents, later, keep = &quot;all&quot;)</code></pre><p>Rows from the first source precede those from the second. The keep argument selects common variables by default; "all" keeps their union, "x" keeps the first source’s variables, and "y" keeps the second’s. add.x and add.y can add selected unpaired variables, while exclude leaves variables out. The dialog chooses a compact command for the requested selection.</p><p>The lookup example uses base R’s merge(). Only the selected keys are named in by. Exclusions subset the appropriate source, and the uniqueness check stops a lookup with repeated keys before assignment:</p><pre><code>stopifnot(!anyDuplicated(regions[&quot;region&quot;]))
-survey_named &lt;- merge(
-  respondents,
-  regions[setdiff(names(regions), &quot;internal_note&quot;)],
-  by = &quot;region&quot;,
-  all.x = TRUE
-)</code></pre><p>Lookup 2 adds all.x = TRUE; Lookup 1 adds all.y = TRUE. With neither selected, merge() retains only matches. Its default sorts by the keys and adds .x/.y suffixes to shared non-key names. See the <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/merge.html">base R merge documentation</a> for the matching rules.</p><p>By row order pads both inputs to their maximum row count before cbind(). The generated command avoids recycling a shorter input:</p><pre><code>survey_notes &lt;- cbind(
-  respondents[seq_len(max(nrow(respondents), nrow(notes))), , drop = FALSE],
-  notes[seq_len(max(nrow(respondents), nrow(notes))), , drop = FALSE]
-)</code></pre><p>A new-dataset name appears on the left of the assignment. Without that option, the result is assigned to Dataset 1. Active source filters appear as subset() expressions in the generated command; grouping and frequency weighting are not applied.</p></section>
+    <section id="merge-files"><h2>Combining datasets</h2>
+        <p>Try these basic R commands with the downloadable files from the <a href="usermanual.html#merge-files">merge walkthrough</a>.</p>
+        <h3>Add cases</h3>
+        <p>Use <code>addCases()</code> from admisc to append the rows in <code>later</code> after the rows in <code>respondents</code>. Use <code>keep = "all"</code> to keep columns from both files.</p>
+        <pre><code>survey_all &lt;- addCases(respondents, later, keep = &quot;all&quot;)</code></pre>
+        <h3>Match by region</h3>
+        <p>Make sure each region code appears only once in <code>regions</code>. Several respondents can belong to the same region. Keep the region code and name from the lookup, then merge by <code>region</code>.</p>
+        <pre><code>lookup &lt;- regions[c(&quot;region&quot;, &quot;region_name&quot;)]
+survey_named &lt;- merge(respondents, lookup, by = &quot;region&quot;, all.x = TRUE)</code></pre>
+        <p><code>all.x = TRUE</code> keeps every respondent. If a respondent’s region is missing from the lookup, the region name is <code>NA</code>.</p>
+        <h3>Match by row order</h3>
+        <p>Make sure both datasets have exactly the same number of rows and that the cases are in the same order. In this example, each file has four rows and the first note belongs to the first respondent, the second note to the second respondent, and so on.</p>
+        <pre><code>survey_notes &lt;- cbind(respondents, notes)</code></pre>
+    </section>
     <section id="summaries"><h2>Summary commands</h2><pre><code>using(ess, wsummary(B7_trstlgl))
 using(ess, wmeasures(B7_trstlgl, what = c(&quot;mean&quot;, &quot;sd&quot;)))</code></pre><p>A single measure uses its own function; several use wmeasures(). With multiple selected variables the dialog subsets the columns and uses a dot to represent that selection. If this excludes a grouping or weight column needed by the analysis, use individual-variable analyses or adapt a script to retain those columns. The standalone range() call is not weighted.</p></section>
     <section id="correlation"><h2>Bivariate correlation</h2><pre><code>using(ess, cor.test(F3_agea, B7_trstlgl))

@@ -11,7 +11,7 @@
     },
     {
         "image": "addvariables-order",
-        "assertion": "stopifnot(identical(survey_notes$id, 1:4), identical(survey_notes$reviewed, c(\"yes\", \"no\", \"yes\", NA_character_)))",
+        "assertion": "stopifnot(nrow(respondents) == nrow(notes), identical(survey_notes$id, respondents$id), identical(survey_notes$reviewed, notes$reviewed))",
         "verified": true
     }
 ]
