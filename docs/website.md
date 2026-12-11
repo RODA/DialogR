@@ -57,6 +57,9 @@ See `scripts/manual/capture-notes.json` for captured controls and output.
 Regenerate the HTML after recapturing images so image dimensions stay current.
 Use `DIALOGR_MANUAL_HELPERS_ONLY=1 node scripts/manual/capture-screenshots.cjs`
 to capture just the three dialog-workflow illustrations.
+Use `DIALOGR_MANUAL_OUTPUTS_ONLY=1 node scripts/manual/capture-screenshots.cjs`
+to refresh only the six console output figures and their transcripts. Set
+`DIALOGR_MANUAL_CAPTURE_IDS=crosstable` as well to refresh just the contingency table.
 
 The merge chapters use the small invented CSV files in `docs/examples/`, not
 ESS respondents. `scripts/manual/capture-merge-dialogs.cjs` opens the current

@@ -10,7 +10,45 @@ const { _electron } = require(path.join(forge, "node_modules/playwright"));
 const { findMainWindowPage } = require(path.join(forge, "tests/electron/product-launch"));
 const output = path.join(root, "docs/images/manual");
 const helpersOnly = process.env.DIALOGR_MANUAL_HELPERS_ONLY === "1";
+const outputsOnly = process.env.DIALOGR_MANUAL_OUTPUTS_ONLY === "1";
 const captureIds = new Set(String(process.env.DIALOGR_MANUAL_CAPTURE_IDS || "").split(",").filter(Boolean));
+const resultIds = new Set(["frequencies", "crosstable", "summaries", "onesamplettest", "independentsamplesttest", "anovahv"]);
+const notesPath = path.join(root, "scripts/manual/capture-notes.json");
+
+async function captureOutput(result, imagePath) {
+    const frame = await result.evaluateHandle(node => {
+        const copy = node.cloneNode(true);
+        // Remove blank lines at the ends of the transcript excerpt. Keep the
+        // rendered rows and their spacing inside the result, including indents.
+        while (copy.firstElementChild && !copy.firstElementChild.textContent.trim()) {
+            copy.firstElementChild.remove();
+        }
+        while (copy.lastElementChild && !copy.lastElementChild.textContent.trim()) {
+            copy.lastElementChild.remove();
+        }
+
+        const frame = document.createElement("div");
+        Object.assign(frame.style, {
+            position: "fixed",
+            inset: "0 auto auto 0",
+            zIndex: "2147483647",
+            width: "max-content",
+            padding: "16px",
+            background: "white",
+            outline: "2px solid white" // Cover fractional-pixel rounding at the capture edge.
+        });
+        frame.append(copy);
+        document.body.append(frame);
+        return frame;
+    });
+    try {
+        await frame.screenshot({ path: imagePath });
+    }
+    finally {
+        await frame.evaluate(node => node.remove());
+        await frame.dispose();
+    }
+}
 
 async function run() {
     fs.mkdirSync(output, { recursive: true });
@@ -40,7 +78,7 @@ async function run() {
         await main.evaluate(() => window.dialogForge.setActiveDataset("ess"));
         console.log("ESS dataset ready with declared variables");
 
-        if (!helpersOnly) {
+        if (!helpersOnly && !outputsOnly && !captureIds.size) {
         await main.evaluate(() => window.dialogForge.openDatasetEditor("ess"));
         console.log("Windows:", app.windows().map(page => page.url()));
         const editor = app.windows().find(page => /dataset.*editor/i.test(page.url()));
@@ -86,27 +124,32 @@ async function run() {
         for (const [id, controls] of Object.entries(selections)) {
             if (captureIds.size && !captureIds.has(id)) continue;
             if (!captureIds.size && helpersOnly && id !== "frequencies") continue;
+            if (outputsOnly && !resultIds.has(id)) continue;
             const pending = app.waitForEvent("window", { timeout: 15000 });
             const opened = await main.evaluate(id => window.dialogForge.openProductDialog(id), id);
             if (opened.status !== "opened") {
                 throw new Error(id + ": " + JSON.stringify(opened));
             }
             const page = await pending;
-            await page.locator("#paper .dm-el").first().waitFor();
-            await page.waitForTimeout(500);
-            const dataset = page.locator('[data-control-name="c_datasets"] .container-item[data-value="ess"]');
-            if (await dataset.count()) {
-                await dataset.click();
-            }
+            await page.locator("#paper [data-control-name]").first().waitFor({ state: "attached" });
+            const control = name => page.locator(`[data-control-name="${name}"]`).first();
+            const select = async (name, value) => {
+                const item = control(name).locator(`.container-item[data-value="${value}"]`).first();
+                await item.waitFor({ timeout: 10000 });
+                if (!await item.evaluate(node => node.classList.contains("active"))) {
+                    await item.click();
+                }
+            };
+            if (await control("c_datasets").count()) await select("c_datasets", "ess");
             for (const [name, value] of Object.entries(controls)) {
-                await page.locator('[data-control-name="' + name + '"] .container-item[data-value="' + value + '"]').first().click();
+                await select(name, value);
             }
             const fill = async (name, value) => {
                 const control = page.locator('[data-control-name="' + name + '"] textarea, [data-control-name="' + name + '"] input').first();
                 await control.fill(value);
                 await control.press("Tab");
             };
-            const click = name => page.locator('[data-control-name="' + name + '"]').click();
+            const click = name => control(name).locator(".smart-button,.custom-checkbox,.custom-radio").first().click();
             if (["sortby", "splitby", "weightby"].includes(id)) {
                 await click("addremove");
             }
@@ -145,8 +188,8 @@ async function run() {
                 }, displaySource);
                 await fill("input2", "ess");
             }
-            if (id === "frequencies") {
-                await click("cb_vlabel");
+            if (id === "frequencies") await click("cb_vlabel");
+            if (id === "frequencies" && !outputsOnly) {
                 const variables = page.locator('[data-control-name="c_variables"]');
                 await variables.hover();
                 await page.keyboard.press(process.platform === "darwin" ? "Meta+f" : "Control+f");
@@ -171,44 +214,43 @@ async function run() {
                 element.scrollTop = 0;
                 element.scrollLeft = 0;
             });
-            await page.locator("#paper").screenshot({ path: path.join(output, id + ".png") });
+            if (!outputsOnly) {
+                await page.locator("#paper").screenshot({ path: path.join(output, id + ".png") });
+            }
             manifest.push({ id, text: await page.locator("#paper").innerText() });
-            console.log("Captured " + id);
-            if (["frequencies", "summaries", "onesamplettest", "independentsamplesttest", "anovahv", "crosstable"].includes(id)) {
+            if (resultIds.has(id)) {
+                const previousId = await main.locator('[data-execution-id]').evaluateAll(rows => rows.at(-1)?.dataset.executionId ?? null);
                 await click("b_run");
-                await main.waitForTimeout(1500);
-                await main.waitForFunction(() => {
-                    const rows = document.querySelectorAll('[data-execution-id]');
-                    return rows.length && rows[rows.length - 1].children.length > 1;
-                }, null, { timeout: 30000 });
+                await main.waitForFunction(previousId => {
+                    const row = Array.from(document.querySelectorAll('[data-execution-id]')).at(-1);
+                    const prompt = document.querySelector('#consoleTerminal [data-session-phase="ready"]');
+                    return prompt?.dataset.runtimeBusy === "false"
+                        && row && row.dataset.executionId !== previousId && row.children.length > 1;
+                }, previousId, { timeout: 30000 });
                 const result = main.locator('[data-execution-id]').last().locator(':scope > div').last();
                 const resultText = await result.innerText();
                 if (/Error|could not find function/.test(resultText)) {
                     throw new Error(id + " failed: " + resultText);
                 }
-                await result.scrollIntoViewIfNeeded();
-                const clip = await result.evaluate(node => {
-                    const box = node.getBoundingClientRect();
-                    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-                    let right = box.left;
-                    let text;
-                    while ((text = walker.nextNode())) {
-                        const range = document.createRange();
-                        range.selectNodeContents(text);
-                        right = Math.max(right, range.getBoundingClientRect().right);
-                    }
-                    return { x: box.left + scrollX, y: box.top + scrollY, width: Math.min(box.width, right - box.left + 16), height: box.height };
-                });
-                await main.screenshot({ path: path.join(output, id + '-output.png'), clip });
+                await captureOutput(result, path.join(output, id + "-output.png"));
                 manifest[manifest.length - 1].result = resultText;
                 console.log("Captured " + id + " output");
             }
             if (["splitby", "weightby"].includes(id)) {
                 await click("b_reset");
             }
-            await page.close();
+            if (!page.isClosed()) await page.close();
         }
-        if (!helpersOnly) fs.writeFileSync(path.join(root, "scripts/manual/capture-notes.json"), JSON.stringify(manifest, null, 2) + "\n");
+        if (!helpersOnly) {
+            const notes = outputsOnly || captureIds.size ? require(notesPath) : [];
+            for (const entry of manifest) {
+                const previous = notes.find(note => note.id === entry.id);
+                if (outputsOnly && previous) previous.result = entry.result;
+                else if (previous) Object.assign(previous, entry);
+                else notes.push(entry);
+            }
+            fs.writeFileSync(notesPath, JSON.stringify(notes, null, 2) + "\n");
+        }
     }
     finally {
         await app.close();
