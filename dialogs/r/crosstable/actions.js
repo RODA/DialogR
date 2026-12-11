@@ -62,7 +62,7 @@ const analysis = () => {
   const results = [];
   if (isChecked(cb_proportions)) results.push(proportionsCall());
   if (isChecked(cb_chisq)) results.push('chisq.test(.table)');
-  if (isChecked(cb_fischer)) results.push('stats::fisher.test(.table)');
+  if (isChecked(cb_fischer)) results.push('fisher.test(.table)');
 
   if (results.length === 0) {
     return tableCall();
@@ -218,7 +218,8 @@ onClick(b_run, async () => {
   }
 
   await readDatasetState();
-  run(buildCommand());
+  // stats ships with R, outside the product's bundled package library.
+  run(buildCommand(), { rPackageRequirements: [{ name: 'stats' }] });
 });
 
 onClick(b_reset, () => {
